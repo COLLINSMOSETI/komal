@@ -2269,6 +2269,13 @@ app.post('/api/push/unsubscribe', auth, async (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 const PUB = path.join(__dirname, 'public');
+app.get('/admin-dashboard', auth, (req, res, next) => {
+  if (!isOwner(req.user)) return res.status(403).type('text/plain').send('Admin access required');
+  res.set('Cache-Control', 'private, no-store');
+  res.sendFile(path.join(PUB, 'admin-dashboard.html'), (error) => {
+    if (error) next(error);
+  });
+});
 app.use(express.static(PUB, {
   index: 'index.html',
   setHeaders: (res, file) => {

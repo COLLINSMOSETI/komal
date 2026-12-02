@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0f0e">
+<title>Komal Admin Dashboard</title>
+<link rel="stylesheet" href="/style.css?v=24">
+<link rel="stylesheet" href="/admin-dashboard.css?v=1">
+</head>
+<body class="admin-dashboard-page">
+<main class="admin-page">
+  <div class="admin-page-toolbar">
+    <a class="admin-page-back" href="/">← Komal</a>
+    <span class="admin-page-label">PRIVATE OWNER VIEW</span>
+  </div>
+  <section class="owner-stats-section">
+    <div class="owner-stats-header">
+      <div>
+        <span class="owner-stats-eyebrow">KOMAL ANALYTICS</span>
+        <h1>User growth</h1>
+        <p>Private account activity · visible only to you</p>
+      </div>
+      <button id="admin-stats-refresh" class="small-action" type="button">Refresh</button>
+    </div>
+    <div id="admin-stats-error" class="admin-stats-error" role="alert" aria-live="polite"></div>
+    <div id="admin-stats-metrics" class="owner-stats-grid">
+      <p class="empty-list">Loading account statistics…</p>
+    </div>
+    <div class="owner-dashboard-grid">
+      <section class="owner-chart-panel owner-trend-panel">
+        <div class="owner-panel-heading"><h2>Sign-up trend</h2><span>Last 30 days · UTC</span></div>
+        <div id="admin-stats-trend" class="owner-trend-chart"><p class="empty-list">Loading sign-up activity…</p></div>
+      </section>
+      <section class="owner-chart-panel owner-week-panel">
+        <div class="owner-panel-heading"><h2>Daily sign-ups</h2><span>Last 7 days</span></div>
+        <div id="admin-stats-weekly" class="owner-weekly-chart"><p class="empty-list">Loading weekly activity…</p></div>
+      </section>
+      <section class="owner-chart-panel owner-age-panel">
+        <div class="owner-panel-heading"><h2>Account age</h2><span>All registered users</span></div>
+        <div id="admin-stats-age" class="owner-age-chart"><p class="empty-list">Loading account age…</p></div>
+      </section>
+      <section class="owner-chart-panel owner-recent-panel">
+        <div class="owner-panel-heading"><h2>Recent sign-ups</h2><span>Latest 8</span></div>
+        <div id="admin-stats-recent" class="owner-stats-recent"><p class="empty-list">Loading recent sign-ups…</p></div>
+      </section>
+    </div>
+  </section>
+</main>
+<script src="/admin-dashboard.js?v=2" defer></script>
+</body>
+</html>

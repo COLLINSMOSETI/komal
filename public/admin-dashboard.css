@@ -1,0 +1,24 @@
+html,body{height:auto;min-height:100%;overscroll-behavior:auto}
+body.admin-dashboard-page{min-height:100vh;background:#0b0f0e;color:#edf5f2}
+.admin-page{width:min(1200px,100%);min-height:100vh;margin:0 auto;padding:24px}
+.admin-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.admin-page-back{color:#7fe6c5;text-decoration:none;font-size:14px;font-weight:650}
+.admin-page-back:hover{text-decoration:underline}
+.admin-page-label{color:#8e9b96;font-size:10px;font-weight:750;letter-spacing:1.5px}
+.admin-page .owner-stats-section{min-height:calc(100vh - 82px)}
+.admin-page .owner-stats-header h1{margin:4px 0;font-size:22px;letter-spacing:-.3px}
+.admin-page .owner-stats-header p{margin:0;color:#9eaaa6;font-size:13px}
+.admin-page .owner-stats-header .small-action{flex:none;color:#68dfbd}
+.admin-page .owner-panel-heading h2{margin:0;color:#eaf1ee;font-size:14px}
+.admin-page .owner-chart-panel{min-height:220px}
+.admin-page .owner-age-panel,.admin-page .owner-recent-panel{min-height:235px}
+.admin-page .admin-stats-error{color:#ff8585;font-size:13px}
+.admin-page .admin-stats-error:empty{display:none}
+.admin-page .admin-stats-error:not(:empty){padding:10px 0}
+@media(max-width:760px){
+  .admin-page{padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
+  .admin-page .owner-stats-section{min-height:0;padding:15px}
+  .admin-page .owner-chart-panel{min-height:0}
+  .admin-page .owner-trend-chart{min-height:0}
+  .admin-page .owner-age-panel,.admin-page .owner-recent-panel{min-height:0}
+}

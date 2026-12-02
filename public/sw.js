@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'komal-v24';
-const SHELL = ['/', '/style.css?v=24', '/app.js?v=24', '/manifest.json', '/icons/icon-192.png', '/ads/advertise-komal.svg'];
+const CACHE = 'komal-v25';
+const SHELL = ['/', '/style.css?v=24', '/app.js?v=25', '/manifest.json', '/icons/icon-192.png', '/ads/advertise-komal.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (/^\/(api|ws|media|avatar)/.test(u.pathname)) return;
+  if (/^\/(api|ws|media|avatar)/.test(u.pathname) || u.pathname === '/admin-dashboard') return;
   e.respondWith(
     fetch(e.request)
       .then((r) => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); } return r; })
