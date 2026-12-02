@@ -5,6 +5,7 @@ const errorBox = byId('admin-stats-error');
 const refreshButton = byId('admin-stats-refresh');
 const numberFormat = new Intl.NumberFormat();
 const dateFormat = new Intl.DateTimeFormat([], { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const timeFormat = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' });
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -166,6 +167,7 @@ async function loadStats() {
       throw error;
     }
     renderStats(stats);
+    byId('admin-stats-updated').textContent = `Live database data · refreshed ${timeFormat.format(new Date())}`;
   } catch (error) {
     const message = error.status === 401
       ? 'Your Komal session has expired. Sign in to Komal, then open the dashboard again.'
@@ -173,6 +175,7 @@ async function loadStats() {
         ? 'This dashboard is available only to the Komal owner account.'
         : `Could not load user statistics: ${error.message}`;
     errorBox.textContent = message;
+    byId('admin-stats-updated').textContent = 'Database data could not be refreshed.';
     for (const id of ['admin-stats-metrics', 'admin-stats-trend', 'admin-stats-weekly', 'admin-stats-age', 'admin-stats-recent']) {
       byId(id).replaceChildren();
     }

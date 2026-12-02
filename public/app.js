@@ -2327,7 +2327,11 @@ async function setupPush() {
 function registerSW() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return Promise.resolve(null);
   if (!swRegistrationPromise) {
-    swRegistrationPromise = navigator.serviceWorker.register('/sw.js?v=25', { updateViaCache: 'none' }).then((reg) => {
+    const hadController = !!navigator.serviceWorker.controller;
+    if (hadController) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    }
+    swRegistrationPromise = navigator.serviceWorker.register('/sw.js?v=26', { updateViaCache: 'none' }).then((reg) => {
       navigator.serviceWorker.addEventListener('message', (e) => {
         if (e.data && e.data.t === 'open-admin' && ['ads', 'verification'].includes(e.data.admin) && S.me?.verified) openView('settings');
         if (e.data && e.data.t === 'admin-notice' && ['ads', 'verification'].includes(e.data.admin) && S.me?.verified) {

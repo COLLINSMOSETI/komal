@@ -8,6 +8,7 @@ body.admin-dashboard-page{min-height:100vh;background:#0b0f0e;color:#edf5f2}
 .admin-page .owner-stats-section{min-height:calc(100vh - 82px)}
 .admin-page .owner-stats-header h1{margin:4px 0;font-size:22px;letter-spacing:-.3px}
 .admin-page .owner-stats-header p{margin:0;color:#9eaaa6;font-size:13px}
+.admin-page .admin-stats-updated{display:block;margin-top:5px;color:#8e9b96;font-size:11px}
 .admin-page .owner-stats-header .small-action{flex:none;color:#68dfbd}
 .admin-page .owner-panel-heading h2{margin:0;color:#eaf1ee;font-size:14px}
 .admin-page .owner-chart-panel{min-height:220px}
