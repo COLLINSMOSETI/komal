@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY,
   phone TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL,
-  about TEXT NOT NULL DEFAULT 'Hey there! I am using Komal.',
+  about TEXT NOT NULL DEFAULT 'Komal is the future.',
   photo TEXT,
   pass TEXT NOT NULL,
   last_seen INTEGER,

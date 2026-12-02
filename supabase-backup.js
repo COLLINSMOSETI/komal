@@ -95,7 +95,7 @@ async function syncSnapshot() {
 
   const dataDir = path.join(__dirname, 'data');
   await uploadDirectory(path.join(dataDir, 'avatars'), 'avatars', 3 * 1024 * 1024);
-  await uploadDirectory(path.join(dataDir, 'media'), 'media', 12 * 1024 * 1024);
+  await uploadDirectory(path.join(dataDir, 'media'), 'media', 10 * 1024 * 1024);
 }
 
 function schedule() {

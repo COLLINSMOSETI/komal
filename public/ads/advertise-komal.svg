@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title description">
+  <title id="title">Advertise your business on Komal</title>
+  <desc id="description">A polished emerald poster inviting local businesses to advertise on Komal from two dollars per month.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#062d2a"/>
+      <stop offset=".58" stop-color="#087b62"/>
+      <stop offset="1" stop-color="#1bba80"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#73f5be" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#20bb82" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#00221c" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="700" rx="38" fill="url(#background)"/>
+  <circle cx="1020" cy="104" r="290" fill="url(#glow)"/>
+  <circle cx="1040" cy="560" r="230" fill="#16a875" opacity=".18"/>
+  <path d="M804 0h396v700H915c107-98 162-221 162-369 0-127-51-239-153-331z" fill="#c6ffe7" opacity=".055"/>
+  <g filter="url(#shadow)">
+    <rect x="76" y="72" width="74" height="74" rx="22" fill="#f3fff9"/>
+    <path d="M98 126V92h11v13l17-13h15l-19 15 20 19h-15l-18-17v17z" fill="#087b62"/>
+  </g>
+  <text x="174" y="120" fill="#d9fff0" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" letter-spacing="3">KOMAL FOR BUSINESS</text>
+  <text x="78" y="252" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="67" font-weight="700" letter-spacing="-1">PUT YOUR BUSINESS</text>
+  <text x="78" y="330" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="67" font-weight="700" letter-spacing="-1">IN THE SPOTLIGHT.</text>
+  <text x="82" y="389" fill="#d9fff0" font-family="Arial, Helvetica, sans-serif" font-size="27">Reach the people who matter, right here on Komal.</text>
+  <g filter="url(#shadow)">
+    <rect x="82" y="466" width="344" height="112" rx="23" fill="#f3fff9"/>
+    <text x="110" y="511" fill="#0b7658" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="2">PLACEMENTS FROM</text>
+    <text x="110" y="557" fill="#063e32" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="700">$2 / MONTH</text>
+  </g>
+  <g transform="translate(790 196)">
+    <rect x="0" y="0" width="304" height="386" rx="34" fill="#f3fff9" opacity=".96" filter="url(#shadow)"/>
+    <rect x="22" y="22" width="260" height="166" rx="22" fill="url(#background)"/>
+    <circle cx="222" cy="77" r="51" fill="#a2ffd4" opacity=".26"/>
+    <path d="M62 145c15-46 44-69 84-69 42 0 72 23 95 69" fill="none" stroke="#dcfff0" stroke-linecap="round" stroke-width="14"/>
+    <circle cx="146" cy="77" r="27" fill="#dcfff0"/>
+    <text x="36" y="238" fill="#0a4336" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="2">YOUR BRAND. YOUR STORY.</text>
+    <text x="36" y="279" fill="#17483b" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">A better way to be seen.</text>
+    <rect x="36" y="316" width="232" height="46" rx="23" fill="#0b956b"/>
+    <text x="152" y="346" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle">ADVERTISE HERE</text>
+  </g>
+  <text x="82" y="644" fill="#d9fff0" font-family="Arial, Helvetica, sans-serif" font-size="18">Make your next customer a Komal connection.</text>
+</svg>

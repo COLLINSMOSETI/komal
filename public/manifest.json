@@ -1,6 +1,7 @@
 {
   "name": "Komal",
   "short_name": "Komal",
+  "id": "/",
   "description": "Private messenger for friends",
   "start_url": "/",
   "scope": "/",
