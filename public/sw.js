@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'komal-v23';
-const SHELL = ['/', '/style.css?v=23', '/app.js?v=23', '/manifest.json', '/icons/icon-192.png', '/ads/advertise-komal.svg'];
+const CACHE = 'komal-v24';
+const SHELL = ['/', '/style.css?v=24', '/app.js?v=24', '/manifest.json', '/icons/icon-192.png', '/ads/advertise-komal.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

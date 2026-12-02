@@ -2327,7 +2327,7 @@ async function setupPush() {
 function registerSW() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return Promise.resolve(null);
   if (!swRegistrationPromise) {
-    swRegistrationPromise = navigator.serviceWorker.register('/sw.js?v=23', { updateViaCache: 'none' }).then((reg) => {
+    swRegistrationPromise = navigator.serviceWorker.register('/sw.js?v=24', { updateViaCache: 'none' }).then((reg) => {
       navigator.serviceWorker.addEventListener('message', (e) => {
         if (e.data && e.data.t === 'open-admin' && ['ads', 'verification'].includes(e.data.admin) && S.me?.verified) openView('settings');
         if (e.data && e.data.t === 'admin-notice' && ['ads', 'verification'].includes(e.data.admin) && S.me?.verified) {
@@ -3204,15 +3204,83 @@ async function renderSettingsView() {
   const adminRequests = isOwnerSettings ? h('div', { class: 'admin-request-list' }, h('p', { class: 'empty-list' }, 'Loading advertising requests...')) : null;
   const adminStatsError = h('div', { class: 'err' });
   const adminStatsMetrics = h('div', { class: 'owner-stats-grid' }, h('p', { class: 'empty-list' }, 'Loading account statistics…'));
-  const adminStatsChart = h('div', { class: 'owner-stats-chart' }, h('p', { class: 'empty-list' }, 'Loading sign-up activity…'));
+  const adminStatsTrend = h('div', { class: 'owner-trend-chart' }, h('p', { class: 'empty-list' }, 'Loading sign-up activity…'));
+  const adminStatsWeekly = h('div', { class: 'owner-weekly-chart' }, h('p', { class: 'empty-list' }, 'Loading weekly activity…'));
+  const adminStatsAge = h('div', { class: 'owner-age-chart' }, h('p', { class: 'empty-list' }, 'Loading account age…'));
   const adminStatsRecent = h('div', { class: 'owner-stats-recent' }, h('p', { class: 'empty-list' }, 'Loading recent sign-ups…'));
   const adminStatsRefresh = h('button', { class: 'small-action', type: 'button', onclick: () => loadAdminStats() }, 'Refresh');
   const adminStatsSection = isOwnerSettings ? h('section', { class: 'view-section settings-section owner-stats-section' },
-    h('div', { class: 'admin-request-header' }, h('h2', {}, 'User statistics'), adminStatsRefresh),
-    h('p', {}, 'Private account growth overview. Only the Komal owner account can view these statistics.'),
+    h('div', { class: 'owner-stats-header' },
+      h('div', {}, h('span', { class: 'owner-stats-eyebrow' }, 'KOMAL ANALYTICS'),
+        h('h2', {}, 'User growth'), h('p', {}, 'Private account activity · visible only to you')),
+      adminStatsRefresh),
     adminStatsError, adminStatsMetrics,
-    h('h3', {}, 'New accounts · last 7 days (UTC)'), adminStatsChart,
-    h('h3', {}, 'Recent sign-ups'), adminStatsRecent) : null;
+    h('div', { class: 'owner-dashboard-grid' },
+      h('section', { class: 'owner-chart-panel owner-trend-panel' },
+        h('div', { class: 'owner-panel-heading' }, h('h3', {}, 'Sign-up trend'), h('span', {}, 'Last 30 days · UTC')),
+        adminStatsTrend),
+      h('section', { class: 'owner-chart-panel owner-week-panel' },
+        h('div', { class: 'owner-panel-heading' }, h('h3', {}, 'Daily sign-ups'), h('span', {}, 'Last 7 days')),
+        adminStatsWeekly),
+      h('section', { class: 'owner-chart-panel owner-age-panel' },
+        h('div', { class: 'owner-panel-heading' }, h('h3', {}, 'Account age'), h('span', {}, 'All registered users')),
+        adminStatsAge),
+      h('section', { class: 'owner-chart-panel owner-recent-panel' },
+        h('div', { class: 'owner-panel-heading' }, h('h3', {}, 'Recent sign-ups'), h('span', {}, 'Latest 8')),
+        adminStatsRecent))) : null;
+  const renderOwnerTrend = (daily) => {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(namespace, 'svg');
+    svg.setAttribute('viewBox', '0 0 640 230');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'New account registrations over the last 30 days');
+    const maxCount = Math.max(1, ...daily.map((day) => day.count));
+    const chart = { left: 48, right: 620, top: 20, bottom: 178 };
+    for (let tick = 0; tick <= 3; tick++) {
+      const y = chart.bottom - (chart.bottom - chart.top) * tick / 3;
+      const line = document.createElementNS(namespace, 'line');
+      line.setAttribute('x1', chart.left); line.setAttribute('x2', chart.right);
+      line.setAttribute('y1', y); line.setAttribute('y2', y);
+      line.setAttribute('class', 'owner-trend-gridline');
+      svg.append(line);
+      const value = document.createElementNS(namespace, 'text');
+      value.setAttribute('x', chart.left - 10); value.setAttribute('y', y + 4);
+      value.setAttribute('text-anchor', 'end'); value.setAttribute('class', 'owner-trend-axis');
+      value.textContent = String(Math.round(maxCount * tick / 3));
+      svg.append(value);
+    }
+    const points = daily.map((day, index) => ({
+      day,
+      x: chart.left + (chart.right - chart.left) * index / Math.max(1, daily.length - 1),
+      y: chart.bottom - (chart.bottom - chart.top) * day.count / maxCount,
+    }));
+    const area = document.createElementNS(namespace, 'path');
+    area.setAttribute('d', `M ${points[0].x} ${chart.bottom} ${points.map((point) => `L ${point.x} ${point.y}`).join(' ')} L ${points[points.length - 1].x} ${chart.bottom} Z`);
+    area.setAttribute('class', 'owner-trend-area');
+    svg.append(area);
+    const line = document.createElementNS(namespace, 'polyline');
+    line.setAttribute('points', points.map((point) => `${point.x},${point.y}`).join(' '));
+    line.setAttribute('class', 'owner-trend-line');
+    svg.append(line);
+    points.forEach(({ day, x, y }, index) => {
+      const dot = document.createElementNS(namespace, 'circle');
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '2.5');
+      dot.setAttribute('class', 'owner-trend-dot');
+      const title = document.createElementNS(namespace, 'title');
+      title.textContent = `${day.date}: ${day.count} new accounts`;
+      dot.append(title);
+      svg.append(dot);
+      if (index === 0 || index === points.length - 1 || index % 7 === 0) {
+        const label = document.createElementNS(namespace, 'text');
+        label.setAttribute('x', x); label.setAttribute('y', '207');
+        label.setAttribute('text-anchor', index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle');
+        label.setAttribute('class', 'owner-trend-date');
+        label.textContent = new Date(`${day.date}T00:00:00Z`).toLocaleDateString([], { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        svg.append(label);
+      }
+    });
+    adminStatsTrend.replaceChildren(svg);
+  };
   const loadAdminStats = async () => {
     if (!adminStatsSection) return;
     adminStatsError.textContent = '';
@@ -3222,31 +3290,43 @@ async function renderSettingsView() {
       const metrics = [
         ['All accounts', stats.total, 'owner-stat-total'],
         ['Joined today', stats.daily[stats.daily.length - 1]?.count || 0, 'owner-stat-today'],
-        ['Last 7 days', stats.daily.reduce((sum, day) => sum + day.count, 0), 'owner-stat-week'],
+        ['Last 7 days', stats.daily.slice(-7).reduce((sum, day) => sum + day.count, 0), 'owner-stat-week'],
         ['Last 30 days', stats.last30Days, 'owner-stat-month'],
       ];
       adminStatsMetrics.replaceChildren(...metrics.map(([label, count, color]) =>
         h('article', { class: `owner-stat-card ${color}` },
           h('span', {}, label), h('strong', {}, new Intl.NumberFormat().format(count)))));
-      const maxDaily = Math.max(1, ...stats.daily.map((day) => day.count));
-      adminStatsChart.replaceChildren(...stats.daily.map((day) => {
+      renderOwnerTrend(stats.daily);
+      const weekly = stats.daily.slice(-7);
+      const weeklyMax = Math.max(1, ...weekly.map((day) => day.count));
+      adminStatsWeekly.replaceChildren(...weekly.map((day) => {
         const label = new Date(`${day.date}T00:00:00Z`).toLocaleDateString([], { weekday: 'short', timeZone: 'UTC' });
-        const height = day.count ? Math.max(8, day.count / maxDaily * 100) : 3;
-        return h('div', { class: 'owner-stats-day', role: 'img', 'aria-label': `${day.count} new accounts on ${day.date}` },
-          h('span', { class: 'owner-stats-count' }, day.count || ''),
-          h('div', { class: 'owner-stats-track' }, h('div', { class: 'owner-stats-bar', style: `height:${height}%` })),
-          h('small', {}, label));
+        return h('div', { class: 'owner-week-row' },
+          h('span', {}, label),
+          h('div', { class: 'owner-week-track' },
+            h('div', { class: 'owner-week-fill', style: `width:${day.count ? Math.max(3, day.count / weeklyMax * 100) : 0}%` })),
+          h('b', {}, day.count));
       }));
+      const olderAccounts = Math.max(0, stats.total - stats.last30Days);
+      const recentShare = stats.total ? Math.round(stats.last30Days / stats.total * 100) : 0;
+      adminStatsAge.replaceChildren(
+        h('div', { class: 'owner-age-ring', style: `--recent-share:${recentShare}%` },
+          h('div', { class: 'owner-age-ring-center' }, h('b', {}, `${recentShare}%`), h('small', {}, 'last 30 days'))),
+        h('div', { class: 'owner-age-legend' },
+          h('div', {}, h('i', { class: 'owner-age-dot recent' }), h('span', {}, 'Joined in last 30 days'), h('b', {}, stats.last30Days)),
+          h('div', {}, h('i', { class: 'owner-age-dot older' }), h('span', {}, 'Joined earlier'), h('b', {}, olderAccounts))));
       adminStatsRecent.replaceChildren(...(stats.recent.length ? stats.recent.map((user) =>
         h('div', { class: 'owner-stats-user' },
           h('span', { class: 'owner-stats-avatar', 'aria-hidden': 'true' }, initials(user.name)),
           h('b', {}, user.name),
-          h('time', {}, new Date(user.created).toLocaleDateString())))
+          h('time', {}, new Date(user.created).toLocaleDateString([], { month: 'short', day: 'numeric' }))))
         : [h('p', { class: 'empty-list' }, 'No accounts have signed up yet.')]));
     } catch (error) {
       adminStatsError.textContent = 'Could not load user statistics: ' + error.message;
       adminStatsMetrics.replaceChildren();
-      adminStatsChart.replaceChildren();
+      adminStatsTrend.replaceChildren();
+      adminStatsWeekly.replaceChildren();
+      adminStatsAge.replaceChildren();
       adminStatsRecent.replaceChildren();
     } finally {
       adminStatsRefresh.disabled = false;

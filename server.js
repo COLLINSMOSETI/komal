@@ -1563,15 +1563,14 @@ app.get('/api/admin/user-stats', auth, async (req, res) => {
     const dayMs = 24 * 60 * 60 * 1000;
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
-    const days = Array.from({ length: 7 }, (_, index) => today.getTime() - (6 - index) * dayMs);
-    const [totalResult, thirtyDayResult, recentResult, dailyResults] = await Promise.all([
+    const days = Array.from({ length: 30 }, (_, index) => today.getTime() - (29 - index) * dayMs);
+    const [totalResult, recentResult, dailyResults] = await Promise.all([
       supabase.from('users').select('id', { count: 'exact', head: true }),
-      supabase.from('users').select('id', { count: 'exact', head: true }).gte('created', now() - 30 * dayMs),
       supabase.from('users').select('id,name,created').order('created', { ascending: false }).limit(8),
       Promise.all(days.map((start) => supabase.from('users')
         .select('id', { count: 'exact', head: true }).gte('created', start).lt('created', start + dayMs))),
     ]);
-    const failedResult = [totalResult, thirtyDayResult, recentResult, ...dailyResults].find((result) => result.error);
+    const failedResult = [totalResult, recentResult, ...dailyResults].find((result) => result.error);
     if (failedResult) throw failedResult.error;
     const daily = days.map((start, index) => ({
       date: new Date(start).toISOString().slice(0, 10),
@@ -1579,7 +1578,7 @@ app.get('/api/admin/user-stats', auth, async (req, res) => {
     }));
     res.json({
       total: totalResult.count ?? 0,
-      last30Days: thirtyDayResult.count ?? 0,
+      last30Days: daily.reduce((sum, day) => sum + day.count, 0),
       daily,
       recent: recentResult.data || [],
     });
