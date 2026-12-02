@@ -6,6 +6,8 @@ const refreshButton = byId('admin-stats-refresh');
 const numberFormat = new Intl.NumberFormat();
 const dateFormat = new Intl.DateTimeFormat([], { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const timeFormat = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' });
+let dashboardTicket = new URLSearchParams(location.hash.slice(1)).get('ticket');
+if (dashboardTicket) history.replaceState(null, '', location.pathname + location.search);
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -156,9 +158,11 @@ async function loadStats() {
   refreshButton.disabled = true;
   errorBox.textContent = '';
   try {
+    const headers = { Accept: 'application/json' };
+    if (dashboardTicket) headers.Authorization = `Bearer ${dashboardTicket}`;
     const response = await fetch('/api/admin/user-stats', {
       credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
+      headers,
     });
     const stats = await response.json();
     if (!response.ok) {
@@ -170,7 +174,9 @@ async function loadStats() {
     byId('admin-stats-updated').textContent = `Live database data · refreshed ${timeFormat.format(new Date())}`;
   } catch (error) {
     const message = error.status === 401
-      ? 'Your Komal session has expired. Sign in to Komal, then open the dashboard again.'
+      ? dashboardTicket
+        ? 'This secure dashboard link has expired. Reopen the dashboard from Komal Settings.'
+        : 'Sign in to Komal, then open the dashboard using the link in Settings.'
       : error.status === 403
         ? 'This dashboard is available only to the Komal owner account.'
         : `Could not load user statistics: ${error.message}`;

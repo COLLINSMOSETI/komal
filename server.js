@@ -302,6 +302,7 @@ async function getUser(id) {
 async function auth(req, res, next) {
   try {
     const payload = jwt.verify(parseCookies(req.headers.cookie).komal, JWT_SECRET, { algorithms: ['HS256'] });
+    if (payload.purpose) return res.status(401).json({ error: 'Not signed in' });
     req.user = await getUser(payload.uid);
     if (!req.user) return res.status(401).json({ error: 'Not signed in' });
     next();
@@ -312,6 +313,33 @@ async function auth(req, res, next) {
 function setSession(req, res, uid) {
   const token = jwt.sign({ uid }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '60d' });
   res.cookie('komal', token, { httpOnly: true, sameSite: 'strict', secure: req.secure, maxAge: 60 * 24 * 3600 * 1000, path: '/' });
+}
+async function adminDashboardAuth(req, res, next) {
+  const bearer = /^Bearer\s+(.+)$/i.exec(req.get('authorization') || '');
+  if (!bearer) {
+    return auth(req, res, () => {
+      if (!isOwner(req.user)) return res.status(403).json({ error: 'Admin access required' });
+      next();
+    });
+  }
+  let payload;
+  try {
+    payload = jwt.verify(bearer[1], JWT_SECRET, { algorithms: ['HS256'] });
+  } catch {
+    return res.status(401).json({ error: 'Dashboard link expired. Reopen it from Settings.' });
+  }
+  if (payload.purpose !== 'admin-dashboard') {
+    return res.status(401).json({ error: 'Invalid dashboard access link' });
+  }
+  if (!isOwner({ id: payload.uid })) return res.status(403).json({ error: 'Admin access required' });
+  try {
+    req.user = await getUser(payload.uid);
+  } catch (error) {
+    console.error('Could not authenticate dashboard access:', error.message);
+    return res.status(500).json({ error: 'Could not verify dashboard access' });
+  }
+  if (!req.user) return res.status(401).json({ error: 'Dashboard owner account not found' });
+  next();
 }
 function pubMsg(m) {
   if (!m) return m;
@@ -1557,7 +1585,17 @@ app.get('/api/ad-requests', auth, async (req, res) => {
   if (error) return res.status(500).json({ error: 'Could not load ad requests' });
   res.json({ requests: data || [] });
 });
-app.get('/api/admin/user-stats', auth, async (req, res) => {
+app.post('/api/admin/dashboard-ticket', auth, (req, res) => {
+  if (!isOwner(req.user)) return res.status(403).json({ error: 'Admin access required' });
+  const ticket = jwt.sign(
+    { uid: req.user.id, purpose: 'admin-dashboard' },
+    JWT_SECRET,
+    { algorithm: 'HS256', expiresIn: '30m' },
+  );
+  res.set('Cache-Control', 'no-store');
+  res.json({ ticket });
+});
+app.get('/api/admin/user-stats', adminDashboardAuth, async (req, res) => {
   if (!isOwner(req.user)) return res.status(403).json({ error: 'Admin access required' });
   try {
     const dayMs = 24 * 60 * 60 * 1000;
@@ -2269,8 +2307,7 @@ app.post('/api/push/unsubscribe', auth, async (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 const PUB = path.join(__dirname, 'public');
-app.get('/admin-dashboard', auth, (req, res, next) => {
-  if (!isOwner(req.user)) return res.status(403).type('text/plain').send('Admin access required');
+app.get('/admin-dashboard', (req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
   res.sendFile(path.join(PUB, 'admin-dashboard.html'), (error) => {
     if (error) next(error);

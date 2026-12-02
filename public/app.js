@@ -2331,7 +2331,7 @@ function registerSW() {
     if (hadController) {
       navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
     }
-    swRegistrationPromise = navigator.serviceWorker.register('/sw.js?v=26', { updateViaCache: 'none' }).then((reg) => {
+    swRegistrationPromise = navigator.serviceWorker.register('/sw.js?v=27', { updateViaCache: 'none' }).then((reg) => {
       navigator.serviceWorker.addEventListener('message', (e) => {
         if (e.data && e.data.t === 'open-admin' && ['ads', 'verification'].includes(e.data.admin) && S.me?.verified) openView('settings');
         if (e.data && e.data.t === 'admin-notice' && ['ads', 'verification'].includes(e.data.admin) && S.me?.verified) {
@@ -3209,7 +3209,27 @@ async function renderSettingsView() {
   const adminStatsLink = isOwnerSettings ? h('section', { class: 'view-section settings-section admin-stats-link-section' },
     h('h2', {}, 'User statistics'),
     h('p', {}, 'Open the private Komal analytics dashboard in a separate browser tab.'),
-    h('a', { class: 'btn admin-stats-link', href: '/admin-dashboard', target: '_blank', rel: 'noopener' }, 'Open admin dashboard')) : null;
+    h('a', {
+      class: 'btn admin-stats-link', href: '/admin-dashboard', target: '_blank', rel: 'noopener',
+      onclick: async (event) => {
+        event.preventDefault();
+        const dashboardWindow = window.open('about:blank', '_blank');
+        if (!dashboardWindow) {
+          toast('Allow pop-ups to open the admin dashboard.');
+          return;
+        }
+        dashboardWindow.opener = null;
+        try {
+          const { ticket } = await api('/admin/dashboard-ticket', { json: {} });
+          const dashboardUrl = new URL('/admin-dashboard', location.origin);
+          dashboardUrl.hash = `ticket=${encodeURIComponent(ticket)}`;
+          dashboardWindow.location.replace(dashboardUrl.href);
+        } catch (error) {
+          dashboardWindow.close();
+          toast('Could not open the admin dashboard: ' + error.message);
+        }
+      },
+    }, 'Open admin dashboard')) : null;
 
   // ── Verification section ───────────────────────────────────────────────────
   const verStatus = h('div', { class: 'verification-status' }, h('p', { class: 'empty-list' }, 'Checking verification status…'));
